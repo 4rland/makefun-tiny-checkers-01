@@ -13,9 +13,9 @@ for i in range(32):
   if 0<=nf<8 and 0<=nr<8:NE[i][d]=nr*4+(nf>>1)
 CL=(-1,1,1,2,2);MN=(0,1,0,1,0);CN=(0,2,3,5,5,3,2,0)
 def jump(b,i,s,land,caps,out):
- n=0
+ n=0;p=b[i]
  ds=(0,1) if s==1 else (2,3)
- if not MN[b[i]]:ds=(0,1,2,3)
+ if not MN[p]:ds=(0,1,2,3)
  for d in ds:
   j=NE[i][d]
   if j<0:continue
@@ -23,10 +23,9 @@ def jump(b,i,s,land,caps,out):
   if t and CL[t]!=s:
    k=NE[j][d]
    if k>=0 and not b[k]:
-    n=1;p=b[i]
-    crown=MN[p] and ((k>>2)==7 if s==1 else (k>>2)==0)
-    c=b[:];c[i]=0;c[j]=0;c[k]=p+1 if crown else p
-    if crown:out.append((land+(k,),caps+(j,)))
+    n=1;cr=MN[p] and ((k>>2)==7 if s==1 else (k>>2)==0)
+    c=b[:];c[i]=0;c[j]=0;c[k]=p+1 if cr else p
+    if cr:out.append((land+(k,),caps+(j,)))
     else:jump(c,k,s,land+(k,),caps+(j,),out)
  if not n:out.append((land,caps))
 def gen(b,s):
@@ -44,9 +43,9 @@ def gen(b,s):
    elif CL[t]!=s:
     k=NE[j][d]
     if k>=0 and not b[k]:
-     crown=MN[p] and ((k>>2)==7 if s==1 else (k>>2)==0)
-     c=b[:];c[i]=0;c[j]=0;c[k]=p+1 if crown else p
-     if crown:caps.append(((i,k),(j,)))
+     cr=MN[p] and ((k>>2)==7 if s==1 else (k>>2)==0)
+     c=b[:];c[i]=0;c[j]=0;c[k]=p+1 if cr else p
+     if cr:caps.append(((i,k),(j,)))
      else:jump(c,k,s,(i,k),(j,),caps)
  return caps or st
 def ap(b,m,s):
@@ -61,23 +60,22 @@ def un(b,sv,e):
  b[e]=0
  for i,p in sv:b[i]=p
 def ev(b,s):
- t=0;km=[0,0];mn=[0,0]
+ t=0;km=[0,0];mn=[0,0];np=0
  for i in range(32):
   p=b[i]
   if not p:continue
-  c=CL[p];r=i>>2;f=(i&3)*2+(r&1)
+  np+=1;c=CL[p];r=i>>2;f=(i&3)*2+(r&1)
   if MN[p]:
    adv=r if c==1 else 7-r
-   v=104+adv*6+CN[f]
-   if adv==6:v+=26
-   if (c==1 and r==0) or (c==2 and r==7):v+=10
+   v=100+(0,4,8,16,26,40,55)[adv]+CN[f]
+   if (c==1 and r==0) or (c==2 and r==7):v+=6
    mn[c-1]+=1
   else:
-   v=176-2*abs(f-3)-2*abs(r-3)
+   v=186-2*abs(f-3)-2*abs(r-3)
    km[c-1]+=1
   t+=v if c==s else -v
- if km[s-1]>km[1-s]:t+=10*(km[s-1]-km[1-s])
- if mn[s-1]<mn[1-s] and km[s-1]>=km[1-s]:t+=18
+ if km[s-1]>km[1-s]:t+=11*(km[s-1]-km[1-s])
+ if mn[s-1]<mn[1-s] and km[s-1]>=km[1-s]:t+=20
  return t
 class Cut(Exception):pass
 TT={};K=[[0,0] for _ in range(64)];H={}
@@ -135,7 +133,7 @@ def pick(b,s,cap):
 def ps(pos):
  f=pos.split()
  return [{".":0,"b":1,"B":2,"w":3,"W":4}[c] for c in f[0]],1 if f[1]=="b" else 2
-CAP=int(os.environ.get("TCNODES","6000"))
+CAP=int(os.environ.get("TCNODES","600000"))
 while 1:
  g=q("/game",{})
  if g.get("status")=="done":break
